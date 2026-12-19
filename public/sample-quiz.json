@@ -1,0 +1,61 @@
+{
+  "title": "Bộ đề mẫu Vue 3 & Kiến thức Web",
+  "description": "Tệp JSON mẫu để kiểm thử tính năng import ngân hàng câu hỏi trong QuizLab.",
+  "questions": [
+    {
+      "questionText": "Trong Vue 3 Composition API, hàm nào được dùng để tạo state phản ứng (reactive) cho giá trị nguyên thủy như string hoặc number?",
+      "options": [
+        { "id": "A", "text": "ref()" },
+        { "id": "B", "text": "reactive()" },
+        { "id": "C", "text": "computed()" },
+        { "id": "D", "text": "watch()" }
+      ],
+      "correctOptionId": "A",
+      "explanation": "ref() dùng được cho mọi kiểu dữ liệu (đặc biệt là primitive như number, string, boolean) và truy cập qua .value trong script."
+    },
+    {
+      "questionText": "Thành phần nào trong Pinia tương đương với computed property trong Vue component?",
+      "options": [
+        { "id": "A", "text": "state" },
+        { "id": "B", "text": "actions" },
+        { "id": "C", "text": "getters" },
+        { "id": "D", "text": "plugins" }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Getters trong Pinia đóng vai trò như computed properties cho store, tự động cache và cập nhật khi state phụ thuộc thay đổi."
+    },
+    {
+      "questionText": "HTTP status code nào biểu thị tài nguyên mới đã được tạo thành công trên server?",
+      "options": [
+        { "id": "A", "text": "200 OK" },
+        { "id": "B", "text": "201 Created" },
+        { "id": "C", "text": "204 No Content" },
+        { "id": "D", "text": "304 Not Modified" }
+      ],
+      "correctOptionId": "B",
+      "explanation": "201 Created thường được trả về sau request POST thành công để xác nhận tài nguyên mới đã được tạo."
+    },
+    {
+      "questionText": "Lệnh nào trong Git dùng để tạo một nhánh (branch) mới và chuyển ngay sang nhánh đó?",
+      "options": [
+        { "id": "A", "text": "git branch -n feature/login" },
+        { "id": "B", "text": "git switch -c feature/login" },
+        { "id": "C", "text": "git commit -b feature/login" },
+        { "id": "D", "text": "git merge --new feature/login" }
+      ],
+      "correctOptionId": "B",
+      "explanation": "git switch -c <tên-nhánh> (hoặc git checkout -b <tên-nhánh>) tạo nhánh mới và tự động checkout sang nhánh đó."
+    },
+    {
+      "questionText": "Cấu trúc dữ liệu nào hoạt động theo nguyên lý FIFO (First In, First Out)?",
+      "options": [
+        { "id": "A", "text": "Stack (Ngăn xếp)" },
+        { "id": "B", "text": "Queue (Hàng đợi)" },
+        { "id": "C", "text": "Binary Tree" },
+        { "id": "D", "text": "Graph" }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Queue (hàng đợi) xử lý phần tử vào trước ra trước (First In, First Out)."
+    }
+  ]
+}
