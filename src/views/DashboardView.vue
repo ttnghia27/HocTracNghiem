@@ -85,6 +85,10 @@ function startQuiz(topic: Topic) {
   router.push({ name: "quiz", params: { id: topic.id } });
 }
 
+function openHistory(topic: Topic) {
+  router.push({ name: "result", params: { id: topic.id } });
+}
+
 function formatScore(
   correct: number,
   total: number,
@@ -291,6 +295,15 @@ function formatScore(
           <Button class="w-full sm:flex-1" @click="startQuiz(topic)">
             <Play class="size-4" />
             Bắt đầu làm bài
+          </Button>
+          <Button
+            v-if="store.quizHistory.some((attempt) => attempt.topicId === topic.id)"
+            variant="outline"
+            class="w-full sm:w-auto"
+            @click="openHistory(topic)"
+          >
+            <History class="size-4" />
+            Lịch sử
           </Button>
           <Button
             variant="outline"

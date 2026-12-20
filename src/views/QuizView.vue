@@ -331,7 +331,7 @@ function openLightbox(url: string, caption: string) {
     <!-- Main Question Card -->
     <Card class="overflow-hidden">
       <CardHeader class="space-y-4 pb-4">
-        <h1 class="text-lg font-bold leading-relaxed sm:text-xl">
+        <h1 class="whitespace-pre-line text-lg font-bold leading-relaxed sm:text-xl">
           {{ currentQuestion.questionText }}
         </h1>
 

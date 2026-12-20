@@ -27,11 +27,23 @@ const router = useRouter()
 const store = useQuizStore()
 
 const topic = computed(() => store.getTopicById(props.id))
+const selectedSessionCompletedAt = ref<string | null>(null)
+const topicHistory = computed(() =>
+  store.quizHistory
+    .filter((item) => item.topicId === props.id)
+    .sort((a, b) => b.completedAt.localeCompare(a.completedAt)),
+)
 const session = computed(() => {
+  if (selectedSessionCompletedAt.value) {
+    const selected = topicHistory.value.find(
+      (item) => item.completedAt === selectedSessionCompletedAt.value,
+    )
+    if (selected) return selected
+  }
   if (store.lastResult && store.lastResult.topicId === props.id) {
     return store.lastResult
   }
-  return null
+  return topicHistory.value[0] ?? null
 })
 
 const reviewFilter = ref<'wrong' | 'all'>('wrong')
@@ -76,6 +88,16 @@ function itemSelectedIds(item: QuizAnswerItem) {
     : item.selectedOptionId
       ? [item.selectedOptionId]
       : []
+}
+
+function formatAttemptDate(value: string) {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat('vi-VN', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+      }).format(date)
 }
 </script>
 
@@ -192,6 +214,33 @@ function itemSelectedIds(item: QuizAnswerItem) {
       </CardContent>
     </Card>
 
+    <section v-if="topicHistory.length > 0" class="space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-lg font-bold tracking-tight">Lịch sử làm bài</h2>
+        <Badge variant="secondary">{{ topicHistory.length }} lần</Badge>
+      </div>
+      <div class="grid gap-2">
+        <button
+          v-for="(attempt, index) in topicHistory"
+          :key="`${attempt.completedAt}-${index}`"
+          type="button"
+          class="flex w-full items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:bg-muted/50"
+          :class="attempt.completedAt === session?.completedAt ? 'ring-1 ring-primary' : ''"
+          @click="selectedSessionCompletedAt = attempt.completedAt"
+        >
+          <div class="min-w-0">
+            <p class="text-sm font-semibold">{{ formatAttemptDate(attempt.completedAt) }}</p>
+            <p class="mt-0.5 text-xs text-muted-foreground">
+              {{ attempt.correctCount }}/{{ attempt.totalCount }} câu đúng
+            </p>
+          </div>
+          <Badge :variant="attempt.percentage >= 50 ? 'success' : 'destructive'">
+            {{ attempt.percentage }}%
+          </Badge>
+        </button>
+      </div>
+    </section>
+
     <!-- Review wrong answers -->
     <section class="space-y-4">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -258,7 +307,7 @@ function itemSelectedIds(item: QuizAnswerItem) {
             </Badge>
           </div>
 
-          <p class="text-sm font-semibold leading-relaxed sm:text-base">
+          <p class="whitespace-pre-line text-sm font-semibold leading-relaxed sm:text-base">
             {{ item.question.questionText }}
           </p>
 

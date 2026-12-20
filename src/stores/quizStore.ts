@@ -12,6 +12,7 @@ import {
 
 const INIT_FLAG_KEY = 'quizlab_initialized_v1'
 const LAST_RESULT_KEY = 'quizlab_last_result_v1'
+const QUIZ_HISTORY_KEY = 'quizlab_quiz_history_v1'
 const THEME_KEY = 'quizlab_theme_v1'
 const DEFAULT_TOPIC_IDS = new Set([
   'topic_frontend_vue',
@@ -24,6 +25,7 @@ export const useQuizStore = defineStore('quiz', () => {
   const storageBackend = ref<StorageBackend>('localStorage')
   const isHydrated = ref(false)
   const lastResult = ref<QuizResultSession | null>(loadLastResult())
+  const quizHistory = ref<QuizResultSession[]>(loadQuizHistory())
   const theme = ref<'light' | 'dark'>(loadInitialTheme())
 
   function loadInitialTheme(): 'light' | 'dark' {
@@ -58,6 +60,25 @@ export const useQuizStore = defineStore('quiz', () => {
       return JSON.parse(raw) as QuizResultSession
     } catch {
       return null
+    }
+  }
+
+  function loadQuizHistory(): QuizResultSession[] {
+    try {
+      const raw = localStorage.getItem(QUIZ_HISTORY_KEY)
+      if (!raw) return []
+      const parsed = JSON.parse(raw)
+      return Array.isArray(parsed) ? (parsed as QuizResultSession[]) : []
+    } catch {
+      return []
+    }
+  }
+
+  function persistQuizHistory() {
+    try {
+      localStorage.setItem(QUIZ_HISTORY_KEY, JSON.stringify(quizHistory.value))
+    } catch {
+      // Bỏ qua nếu dung lượng lưu trữ không đủ.
     }
   }
 
@@ -173,6 +194,8 @@ export const useQuizStore = defineStore('quiz', () => {
         // Bỏ qua
       }
     }
+    quizHistory.value = quizHistory.value.filter((session) => session.topicId !== topicId)
+    persistQuizHistory()
     void persistTopics()
     return true
   }
@@ -236,6 +259,8 @@ export const useQuizStore = defineStore('quiz', () => {
 
   function recordQuizResult(session: QuizResultSession) {
     lastResult.value = session
+    quizHistory.value = [session, ...quizHistory.value].slice(0, 50)
+    persistQuizHistory()
     try {
       sessionStorage.setItem(LAST_RESULT_KEY, JSON.stringify(session))
     } catch {
@@ -272,6 +297,7 @@ export const useQuizStore = defineStore('quiz', () => {
     storageBackend,
     isHydrated,
     lastResult,
+    quizHistory,
     theme,
     totalQuestionsCount,
     totalAttemptsCount,

@@ -88,7 +88,7 @@ const filteredQuestions = computed(() => {
               {{ idx + 1 }}
             </span>
             <div class="min-w-0 flex-1 space-y-2.5">
-              <p class="text-sm font-semibold leading-relaxed sm:text-[15px]">
+              <p class="whitespace-pre-line text-sm font-semibold leading-relaxed sm:text-[15px]">
                 {{ question.questionText }}
               </p>
 
