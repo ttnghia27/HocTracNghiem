@@ -76,13 +76,9 @@ export function validateAndParseQuestionsJson(rawJson: string): ValidationResult
       return
     }
 
-    if (!Array.isArray(q.options) || q.options.length < 2) {
-      errors.push(`${label}: trường "options" phải là mảng có ít nhất 2 đáp án (khuyên dùng 4 đáp án).`)
+    if (!Array.isArray(q.options) || q.options.length < 1) {
+      errors.push(`${label}: trường "options" phải là mảng có ít nhất 1 lựa chọn.`)
       return
-    }
-
-    if (q.options.length !== 4) {
-      warnings.push(`${label}: đang có ${q.options.length} đáp án (chuẩn là 4 đáp án A, B, C, D).`)
     }
 
     const normalizedOptions = q.options.map((rawOpt, optIdx) => {
@@ -116,10 +112,17 @@ export function validateAndParseQuestionsJson(rawJson: string): ValidationResult
       return
     }
 
-    const correctId = String(q.correctOptionId ?? '').trim()
-    if (!correctId || !uniqueIds.has(correctId)) {
+    const rawCorrectIds = Array.isArray(q.correctOptionIds)
+      ? q.correctOptionIds.map((id) => String(id).trim()).filter(Boolean)
+      : [String(q.correctOptionId ?? '').trim()].filter(Boolean)
+    const invalidCorrectIds = rawCorrectIds.filter((id) => !uniqueIds.has(id))
+    if (rawCorrectIds.length === 0) {
+      errors.push(`${label}: cần có "correctOptionId" hoặc "correctOptionIds".`)
+      return
+    }
+    if (invalidCorrectIds.length > 0) {
       errors.push(
-        `${label}: "correctOptionId" ("${correctId || 'trống'}") không khớp với bất kỳ đáp án nào (${optionIds.join(', ')}).`,
+        `${label}: đáp án đúng "${invalidCorrectIds.join(', ')}" không khớp với các lựa chọn (${optionIds.join(', ')}).`,
       )
       return
     }
@@ -133,7 +136,8 @@ export function validateAndParseQuestionsJson(rawJson: string): ValidationResult
       questionText: q.questionText.trim(),
       imageUrl,
       options: normalizedOptions,
-      correctOptionId: correctId,
+      correctOptionId: rawCorrectIds.length === 1 ? rawCorrectIds[0] : undefined,
+      correctOptionIds: rawCorrectIds,
       explanation,
     })
   })

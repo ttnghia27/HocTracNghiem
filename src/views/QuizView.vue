@@ -43,7 +43,7 @@ const phase = ref<'intro' | 'active'>('intro')
 const shuffleEnabled = ref(false)
 const activeQuestions = ref<Question[]>([])
 const currentIndex = ref(0)
-const selectedMap = ref<Record<string, OptionId>>({})
+const selectedMap = ref<Record<string, OptionId[]>>({})
 
 const lightboxOpen = ref(false)
 const lightboxUrl = ref('')
@@ -52,19 +52,32 @@ const lightboxCaption = ref('')
 const currentQuestion = computed(() => activeQuestions.value[currentIndex.value] ?? null)
 const totalQuestions = computed(() => activeQuestions.value.length)
 const currentSelection = computed(() =>
-  currentQuestion.value ? (selectedMap.value[currentQuestion.value.id] ?? null) : null,
+  currentQuestion.value ? (selectedMap.value[currentQuestion.value.id] ?? []) : [],
 )
-const isCurrentAnswered = computed(() => currentSelection.value !== null)
+const isCurrentAnswered = computed(() => currentSelection.value.length > 0)
+const correctIds = computed(() =>
+  currentQuestion.value
+    ? currentQuestion.value.correctOptionIds?.length
+      ? currentQuestion.value.correctOptionIds
+      : currentQuestion.value.correctOptionId
+        ? [currentQuestion.value.correctOptionId]
+        : []
+    : [],
+)
+const isMultipleAnswerQuestion = computed(() => correctIds.value.length > 1)
 const isCurrentCorrect = computed(() =>
-  currentQuestion.value && currentSelection.value
-    ? currentSelection.value === currentQuestion.value.correctOptionId
+  currentQuestion.value
+    ? currentSelection.value.length === correctIds.value.length &&
+      correctIds.value.every((id) => currentSelection.value.includes(id))
     : false,
 )
 
 const answeredCount = computed(() => Object.keys(selectedMap.value).length)
 const correctCount = computed(() =>
   activeQuestions.value.reduce((sum, q) => {
-    return sum + (selectedMap.value[q.id] === q.correctOptionId ? 1 : 0)
+    const ids = q.correctOptionIds?.length ? q.correctOptionIds : q.correctOptionId ? [q.correctOptionId] : []
+    const selected = selectedMap.value[q.id] ?? []
+    return sum + (selected.length === ids.length && ids.every((id) => selected.includes(id)) ? 1 : 0)
   }, 0),
 )
 
@@ -89,11 +102,19 @@ function startQuiz() {
 
 function selectOption(optionId: OptionId) {
   if (!currentQuestion.value) return
-  // Khóa đáp án sau khi đã chọn để hiển thị phản hồi học tập rõ ràng
-  if (selectedMap.value[currentQuestion.value.id]) return
+  const question = currentQuestion.value
+  const multiple = (question.correctOptionIds?.length ?? 0) > 1
+  if (!multiple) {
+    if (selectedMap.value[question.id]?.length) return
+    selectedMap.value = { ...selectedMap.value, [question.id]: [optionId] }
+    return
+  }
+  const selected = selectedMap.value[question.id] ?? []
   selectedMap.value = {
     ...selectedMap.value,
-    [currentQuestion.value.id]: optionId,
+    [question.id]: selected.includes(optionId)
+      ? selected.filter((id) => id !== optionId)
+      : [...selected, optionId],
   }
 }
 
@@ -101,13 +122,13 @@ function getOptionClass(optionId: OptionId): string {
   const q = currentQuestion.value
   if (!q) return ''
   const picked = currentSelection.value
-  if (!picked) {
+  if (!picked.length) {
     return 'border-border bg-card hover:border-primary/60'
   }
-  if (optionId === q.correctOptionId) {
+  if (correctIds.value.includes(optionId)) {
     return 'border-success bg-success/12 text-foreground ring-1 ring-success/35'
   }
-  if (optionId === picked && picked !== q.correctOptionId) {
+  if (picked.includes(optionId) && !correctIds.value.includes(optionId)) {
     return 'border-destructive bg-destructive/12 text-foreground ring-1 ring-destructive/35'
   }
   return 'border-border/60 bg-muted/30 text-muted-foreground opacity-70'
@@ -117,20 +138,21 @@ function getOptionBadgeClass(optionId: OptionId): string {
   const q = currentQuestion.value
   if (!q) return ''
   const picked = currentSelection.value
-  if (!picked) return 'bg-muted text-foreground'
-  if (optionId === q.correctOptionId) return 'bg-success text-success-foreground'
-  if (optionId === picked && picked !== q.correctOptionId) {
+  if (!picked.length) return 'bg-muted text-foreground'
+  if (correctIds.value.includes(optionId)) return 'bg-success text-success-foreground'
+  if (picked.includes(optionId) && !correctIds.value.includes(optionId)) {
     return 'bg-destructive text-destructive-foreground'
   }
   return 'bg-muted text-muted-foreground'
 }
 
 function getNavPillClass(idx: number, q: Question): string {
-  const picked = selectedMap.value[q.id]
+  const picked = selectedMap.value[q.id] ?? []
+  const ids = q.correctOptionIds?.length ? q.correctOptionIds : q.correctOptionId ? [q.correctOptionId] : []
   const isCurrent = idx === currentIndex.value
   const ring = isCurrent ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : ''
-  if (picked) {
-    return picked === q.correctOptionId
+  if (picked.length) {
+    return picked.length === ids.length && ids.every((id) => picked.includes(id))
       ? `bg-success text-success-foreground ${ring}`
       : `bg-destructive text-destructive-foreground ${ring}`
   }
@@ -158,16 +180,18 @@ function goNext() {
 function finishQuiz() {
   if (!topic.value) return
   const answers: QuizAnswerItem[] = activeQuestions.value.map((q) => {
-    const picked = selectedMap.value[q.id] ?? null
+    const picked = selectedMap.value[q.id] ?? []
+    const ids = q.correctOptionIds?.length ? q.correctOptionIds : q.correctOptionId ? [q.correctOptionId] : []
     return {
       question: q,
-      selectedOptionId: picked,
-      isCorrect: picked === q.correctOptionId,
+      selectedOptionId: picked.length === 1 ? picked[0] : null,
+      selectedOptionIds: picked,
+      isCorrect: picked.length === ids.length && ids.every((id) => picked.includes(id)),
     }
   })
 
   const correct = answers.filter((a) => a.isCorrect).length
-  const skipped = answers.filter((a) => a.selectedOptionId === null).length
+  const skipped = answers.filter((a) => (a.selectedOptionIds?.length ?? 0) === 0).length
   const wrong = answers.length - correct - skipped
   const percentage = answers.length > 0 ? Math.round((correct / answers.length) * 100) : 0
 
@@ -337,7 +361,7 @@ function openLightbox(url: string, caption: string) {
           v-for="opt in currentQuestion.options"
           :key="opt.id"
           type="button"
-          :disabled="isCurrentAnswered"
+          :disabled="isCurrentAnswered && !isMultipleAnswerQuestion"
           class="flex min-h-14 w-full items-center gap-3.5 rounded-xl border-2 px-4 py-3 text-left disabled:cursor-default sm:min-h-15 sm:px-5 sm:py-3.5"
           :class="getOptionClass(opt.id)"
           @click="selectOption(opt.id)"
@@ -352,14 +376,14 @@ function openLightbox(url: string, caption: string) {
             {{ opt.text }}
           </span>
           <CheckCircle2
-            v-if="isCurrentAnswered && opt.id === currentQuestion.correctOptionId"
+            v-if="isCurrentAnswered && correctIds.includes(opt.id)"
             class="size-5.5 shrink-0 text-success"
           />
           <XCircle
             v-else-if="
               isCurrentAnswered &&
-              opt.id === currentSelection &&
-              opt.id !== currentQuestion.correctOptionId
+              currentSelection.includes(opt.id) &&
+              !correctIds.includes(opt.id)
             "
             class="size-5.5 shrink-0 text-destructive"
           />
@@ -386,7 +410,7 @@ function openLightbox(url: string, caption: string) {
                 {{
                   isCurrentCorrect
                     ? 'Chính xác! Làm tốt lắm.'
-                    : `Chưa đúng. Đáp án đúng là ${currentQuestion.correctOptionId}.`
+                    : `Chưa đúng. Đáp án đúng là ${correctIds.join(', ')}.`
                 }}
               </p>
               <p v-if="currentQuestion.explanation" class="flex items-start gap-1.5 text-foreground/85">

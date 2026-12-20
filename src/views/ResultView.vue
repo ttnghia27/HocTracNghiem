@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { useQuizStore } from '@/stores/quizStore'
+import type { Question, QuizAnswerItem } from '@/types/quiz'
 
 const props = defineProps<{
   id: string
@@ -59,6 +60,22 @@ function openLightbox(url: string, caption: string) {
   lightboxUrl.value = url
   lightboxCaption.value = caption
   lightboxOpen.value = true
+}
+
+function questionCorrectIds(question: Question) {
+  return question.correctOptionIds?.length
+    ? question.correctOptionIds
+    : question.correctOptionId
+      ? [question.correctOptionId]
+      : []
+}
+
+function itemSelectedIds(item: QuizAnswerItem) {
+  return item.selectedOptionIds?.length
+    ? item.selectedOptionIds
+    : item.selectedOptionId
+      ? [item.selectedOptionId]
+      : []
 }
 </script>
 
@@ -218,7 +235,7 @@ function openLightbox(url: string, caption: string) {
           :class="
             item.isCorrect
               ? 'border-success/35'
-              : item.selectedOptionId === null
+              : itemSelectedIds(item).length === 0
                 ? 'border-border'
                 : 'border-destructive/35'
           "
@@ -231,7 +248,7 @@ function openLightbox(url: string, caption: string) {
               <CheckCircle2 />
               Trả lời đúng
             </Badge>
-            <Badge v-else-if="item.selectedOptionId === null" variant="secondary">
+            <Badge v-else-if="itemSelectedIds(item).length === 0" variant="secondary">
               <MinusCircle />
               Chưa chọn
             </Badge>
@@ -264,9 +281,9 @@ function openLightbox(url: string, caption: string) {
               :key="opt.id"
               class="flex items-center gap-2 rounded-lg border px-3 py-2 text-xs sm:text-sm"
               :class="
-                opt.id === item.question.correctOptionId
+                questionCorrectIds(item.question).includes(opt.id)
                   ? 'border-success/50 bg-success/10 font-medium text-foreground'
-                  : opt.id === item.selectedOptionId
+                  : itemSelectedIds(item).includes(opt.id)
                     ? 'border-destructive/50 bg-destructive/10 text-foreground'
                     : 'border-border/60 bg-muted/20 text-muted-foreground'
               "
@@ -274,9 +291,9 @@ function openLightbox(url: string, caption: string) {
               <span
                 class="flex size-5.5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold"
                 :class="
-                  opt.id === item.question.correctOptionId
+                  questionCorrectIds(item.question).includes(opt.id)
                     ? 'bg-success text-success-foreground'
-                    : opt.id === item.selectedOptionId
+                    : itemSelectedIds(item).includes(opt.id)
                       ? 'bg-destructive text-destructive-foreground'
                       : 'bg-background border text-foreground/70'
                 "

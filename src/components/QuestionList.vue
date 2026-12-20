@@ -120,7 +120,8 @@ const filteredQuestions = computed(() => {
                   :key="opt.id"
                   class="flex items-center gap-2 rounded-lg border px-3 py-2 text-xs sm:text-sm"
                   :class="
-                    opt.id === question.correctOptionId
+                    (question.correctOptionIds?.includes(opt.id) ??
+                      (question.correctOptionId ? opt.id === question.correctOptionId : false))
                       ? 'border-success/45 bg-success/10 font-medium text-foreground'
                       : 'border-border/70 bg-muted/25 text-muted-foreground'
                   "
@@ -128,7 +129,8 @@ const filteredQuestions = computed(() => {
                   <span
                     class="flex size-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold"
                     :class="
-                      opt.id === question.correctOptionId
+                      (question.correctOptionIds?.includes(opt.id) ??
+                        (question.correctOptionId ? opt.id === question.correctOptionId : false))
                         ? 'bg-success text-success-foreground'
                         : 'bg-background text-foreground/70 border'
                     "
@@ -137,7 +139,8 @@ const filteredQuestions = computed(() => {
                   </span>
                   <span class="min-w-0 flex-1 break-words">{{ opt.text }}</span>
                   <CheckCircle2
-                    v-if="opt.id === question.correctOptionId"
+                    v-if="question.correctOptionIds?.includes(opt.id) ??
+                      (question.correctOptionId ? opt.id === question.correctOptionId : false)"
                     class="size-4 shrink-0 text-success"
                   />
                 </div>
@@ -145,7 +148,10 @@ const filteredQuestions = computed(() => {
 
               <!-- Meta / Giải thích -->
               <div class="flex flex-wrap items-center gap-2 pt-0.5">
-                <Badge variant="success">Đáp án đúng: {{ question.correctOptionId }}</Badge>
+                <Badge variant="success">
+                  Đáp án đúng:
+                  {{ question.correctOptionIds?.join(', ') ?? question.correctOptionId }}
+                </Badge>
                 <Badge v-if="question.imageUrl" variant="secondary">
                   <ImageIcon class="size-3" />
                   Có ảnh

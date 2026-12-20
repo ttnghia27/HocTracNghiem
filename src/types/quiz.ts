@@ -10,7 +10,9 @@ export interface Question {
   questionText: string
   imageUrl?: string
   options: QuizOption[]
-  correctOptionId: OptionId
+  /** @deprecated Prefer correctOptionIds for both single-choice and multiple-choice questions. */
+  correctOptionId?: OptionId
+  correctOptionIds?: OptionId[]
   explanation?: string
 }
 
@@ -39,6 +41,7 @@ export interface Topic {
 export interface QuizAnswerItem {
   question: Question
   selectedOptionId: OptionId | null
+  selectedOptionIds?: OptionId[]
   isCorrect: boolean
 }
 
@@ -60,7 +63,8 @@ export interface ImportQuestionPayload {
   questionText: string
   imageUrl?: string
   options: QuizOption[]
-  correctOptionId: OptionId
+  correctOptionId?: OptionId
+  correctOptionIds?: OptionId[]
   explanation?: string
 }
 

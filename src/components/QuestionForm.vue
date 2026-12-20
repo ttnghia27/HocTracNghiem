@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { CheckCircle2, ImagePlus, Link2, Loader2, RotateCcw, Trash2, Upload } from 'lucide-vue-next'
+import { ImagePlus, Link2, Loader2, Plus, RotateCcw, Trash2, Upload } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Textarea } from '@/components/ui/textarea'
 import type { OptionId, Question } from '@/types/quiz'
 import { fileToCompressedBase64 } from '@/utils/storage'
@@ -22,15 +21,21 @@ const emit = defineEmits<{
   (e: 'cancel'): void
 }>()
 
-const OPTION_KEYS = ['A', 'B', 'C', 'D'] as const
+const OPTION_KEYS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 
 const questionText = ref('')
 const imageUrl = ref('')
 const imageMode = ref<'upload' | 'url'>('upload')
 const isUploadingImage = ref(false)
 const fileInputRef = ref<HTMLInputElement | null>(null)
-const options = ref<Record<string, string>>({ A: '', B: '', C: '', D: '' })
-const correctOptionId = ref<OptionId>('A')
+const options = ref<Array<{ id: OptionId; text: string }>>([
+  { id: 'A', text: '' },
+  { id: 'B', text: '' },
+  { id: 'C', text: '' },
+  { id: 'D', text: '' },
+])
+const correctMode = ref<'single' | 'multiple'>('single')
+const correctOptionIds = ref<OptionId[]>([])
 const explanation = ref('')
 const formError = ref('')
 
@@ -40,15 +45,22 @@ function resetForm(source?: Question | null) {
   questionText.value = source?.questionText ?? ''
   imageUrl.value = source?.imageUrl ?? ''
   imageMode.value = source?.imageUrl && !source.imageUrl.startsWith('data:') ? 'url' : 'upload'
-  const nextOptions: Record<string, string> = { A: '', B: '', C: '', D: '' }
-  if (source?.options) {
-    source.options.forEach((opt, idx) => {
-      const key = OPTION_KEYS[idx] ?? opt.id
-      nextOptions[key] = opt.text
-    })
-  }
-  options.value = nextOptions
-  correctOptionId.value = source?.correctOptionId ?? 'A'
+  options.value = source?.options.length
+    ? source.options.map((option) => ({ id: option.id, text: option.text }))
+    : [
+        { id: 'A', text: '' },
+        { id: 'B', text: '' },
+        { id: 'C', text: '' },
+        { id: 'D', text: '' },
+      ]
+  const sourceCorrectIds =
+    source?.correctOptionIds?.length
+      ? [...source.correctOptionIds]
+      : source?.correctOptionId
+        ? [source.correctOptionId]
+        : []
+  correctOptionIds.value = sourceCorrectIds
+  correctMode.value = sourceCorrectIds.length > 1 ? 'multiple' : 'single'
   explanation.value = source?.explanation ?? ''
   formError.value = ''
   if (fileInputRef.value) fileInputRef.value.value = ''
@@ -89,6 +101,54 @@ function clearImage() {
   if (fileInputRef.value) fileInputRef.value.value = ''
 }
 
+function addOption() {
+  if (options.value.length >= OPTION_KEYS.length) return
+  options.value.push({ id: OPTION_KEYS[options.value.length], text: '' })
+}
+
+function removeOption(index: number) {
+  if (options.value.length <= 1) return
+  const removedId = options.value[index]?.id
+  const remainingIds = options.value
+    .filter((_, optionIndex) => optionIndex !== index)
+    .map((option) => option.id)
+  options.value.splice(index, 1)
+  if (removedId) {
+    correctOptionIds.value = correctOptionIds.value.filter((id) => id !== removedId)
+  }
+  options.value.forEach((option, optionIndex) => {
+    option.id = OPTION_KEYS[optionIndex]
+  })
+  correctOptionIds.value = correctOptionIds.value
+    .map((id) => {
+      const newIndex = remainingIds.indexOf(id)
+      return newIndex >= 0 ? OPTION_KEYS[newIndex] : undefined
+    })
+    .filter((id): id is OptionId => !!id)
+}
+
+function setCorrectMode(mode: 'single' | 'multiple') {
+  correctMode.value = mode
+  if (mode === 'single' && correctOptionIds.value.length > 1) {
+    correctOptionIds.value = [correctOptionIds.value[0]]
+  }
+  if (mode === 'multiple' && correctOptionIds.value.length === 0 && options.value[0]) {
+    correctOptionIds.value = [options.value[0].id]
+  }
+}
+
+function toggleCorrectOption(optionId: OptionId) {
+  if (correctMode.value === 'single') {
+    correctOptionIds.value = [optionId]
+    return
+  }
+  if (correctOptionIds.value.includes(optionId)) {
+    correctOptionIds.value = correctOptionIds.value.filter((id) => id !== optionId)
+  } else {
+    correctOptionIds.value = [...correctOptionIds.value, optionId]
+  }
+}
+
 function handleSubmit() {
   formError.value = ''
   if (!questionText.value.trim()) {
@@ -96,13 +156,23 @@ function handleSubmit() {
     return
   }
 
-  const filledOptions = OPTION_KEYS.map((key) => ({
-    id: key,
-    text: (options.value[key] ?? '').trim(),
+  const filledOptions = options.value.map((option) => ({
+    id: option.id,
+    text: option.text.trim(),
   }))
 
-  if (filledOptions.some((o) => !o.text)) {
-    formError.value = 'Vui lòng nhập đầy đủ cả 4 đáp án A, B, C, D.'
+  if (filledOptions.length < 1 || filledOptions.some((o) => !o.text)) {
+    formError.value = 'Mỗi lựa chọn phải có nội dung. Có thể dùng từ 1 lựa chọn trở lên.'
+    return
+  }
+
+  if (correctOptionIds.value.length === 0) {
+    formError.value = 'Vui lòng chọn ít nhất một đáp án đúng.'
+    return
+  }
+
+  if (correctMode.value === 'single' && correctOptionIds.value.length !== 1) {
+    formError.value = 'Chế độ một đáp án chỉ được chọn 1 đáp án đúng.'
     return
   }
 
@@ -115,7 +185,8 @@ function handleSubmit() {
     questionText: questionText.value.trim(),
     imageUrl: imageUrl.value.trim() || undefined,
     options: filledOptions,
-    correctOptionId: correctOptionId.value,
+    correctOptionId: correctMode.value === 'single' ? correctOptionIds.value[0] : undefined,
+    correctOptionIds: correctOptionIds.value,
     explanation: explanation.value.trim() || undefined,
   })
 
@@ -220,48 +291,87 @@ function handleSubmit() {
       </div>
     </div>
 
-    <!-- 4 đáp án + chọn đáp án đúng -->
+    <!-- Các lựa chọn + đáp án đúng -->
     <div class="grid gap-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <Label>
-          Các đáp án <span class="text-destructive">*</span>
-        </Label>
-        <span class="flex items-center gap-1 text-xs text-muted-foreground">
-          <CheckCircle2 class="size-3.5 text-success" />
-          Chạm vào nút tròn để đánh dấu đáp án đúng
-        </span>
+        <Label>Các lựa chọn <span class="text-destructive">*</span></Label>
+        <div class="inline-flex rounded-lg border bg-background p-0.5 text-xs">
+          <button
+            type="button"
+            class="rounded-md px-2.5 py-1 font-medium"
+            :class="correctMode === 'single' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'"
+            @click="setCorrectMode('single')"
+          >
+            Một đáp án đúng
+          </button>
+          <button
+            type="button"
+            class="rounded-md px-2.5 py-1 font-medium"
+            :class="correctMode === 'multiple' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'"
+            @click="setCorrectMode('multiple')"
+          >
+            Nhiều đáp án đúng
+          </button>
+        </div>
       </div>
 
-      <RadioGroup v-model="correctOptionId" class="grid gap-2.5 sm:grid-cols-2">
+      <div class="grid gap-2.5">
         <div
-          v-for="key in OPTION_KEYS"
-          :key="key"
-          class="flex items-center gap-2.5 rounded-xl border p-2.5 transition-colors"
+          v-for="(option, index) in options"
+          :key="option.id"
+          class="flex items-center gap-2.5 rounded-xl border p-2.5"
           :class="
-            correctOptionId === key
+            correctOptionIds.includes(option.id)
               ? 'border-success/60 bg-success/8 ring-1 ring-success/25'
-              : 'border-border bg-background hover:border-primary/40'
+              : 'border-border bg-background'
           "
         >
-          <RadioGroupItem :id="`opt-radio-${key}`" :value="key" class="shrink-0" />
-          <Label
-            :for="`opt-radio-${key}`"
-            class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-xs font-bold"
-            :class="
-              correctOptionId === key
-                ? 'bg-success text-success-foreground'
-                : 'bg-muted text-muted-foreground'
-            "
-          >
-            {{ key }}
-          </Label>
+          <input
+            v-if="correctMode === 'multiple'"
+            type="checkbox"
+            :checked="correctOptionIds.includes(option.id)"
+            :aria-label="`Đáp án ${option.id} là đáp án đúng`"
+            @change="toggleCorrectOption(option.id)"
+          />
+          <input
+            v-else
+            type="radio"
+            name="correct-option"
+            :checked="correctOptionIds.includes(option.id)"
+            :aria-label="`Đáp án ${option.id} là đáp án đúng`"
+            @change="toggleCorrectOption(option.id)"
+          />
+          <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-bold">
+            {{ option.id }}
+          </span>
           <Input
-            v-model="options[key]"
-            :placeholder="`Nhập đáp án ${key}...`"
+            v-model="option.text"
+            :placeholder="`Nhập lựa chọn ${option.id}...`"
             class="h-9 flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0 dark:bg-transparent"
           />
+          <Button
+            v-if="options.length > 1"
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Xóa lựa chọn"
+            @click="removeOption(index)"
+          >
+            <Trash2 class="size-4" />
+          </Button>
         </div>
-      </RadioGroup>
+      </div>
+
+      <Button
+        v-if="options.length < OPTION_KEYS.length"
+        type="button"
+        variant="outline"
+        class="w-full sm:w-auto"
+        @click="addOption"
+      >
+        <Plus class="size-4" />
+        Thêm lựa chọn
+      </Button>
     </div>
 
     <!-- Giải thích -->

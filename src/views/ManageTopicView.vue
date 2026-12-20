@@ -81,10 +81,12 @@ function openEditQuestion(question: Question) {
 
 function handleSaveEditedQuestion(payload: Omit<Question, 'id'>) {
   if (!topic.value || !editingQuestion.value) return
-  store.updateQuestion(topic.value.id, editingQuestion.value.id, payload)
-  toast.success('Đã cập nhật câu hỏi.')
+  const questionId = editingQuestion.value.id
+  store.updateQuestion(topic.value.id, questionId, payload)
   editQuestionOpen.value = false
   editingQuestion.value = null
+  activeTab.value = 'list'
+  toast.success('Đã cập nhật câu hỏi.')
 }
 
 function askDeleteQuestion(question: Question) {
