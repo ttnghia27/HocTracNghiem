@@ -90,6 +90,26 @@ function itemSelectedIds(item: QuizAnswerItem) {
       : []
 }
 
+function getReviewOptionClass(item: QuizAnswerItem, optionId: string) {
+  if (questionCorrectIds(item.question).includes(optionId)) {
+    return 'border-success/60 bg-success/15 text-success font-semibold'
+  }
+  if (itemSelectedIds(item).includes(optionId)) {
+    return 'border-destructive/60 bg-destructive/15 text-destructive font-semibold'
+  }
+  return 'border-border/60 bg-muted/20 text-muted-foreground'
+}
+
+function getReviewOptionBadgeClass(item: QuizAnswerItem, optionId: string) {
+  if (questionCorrectIds(item.question).includes(optionId)) {
+    return 'bg-success text-success-foreground'
+  }
+  if (itemSelectedIds(item).includes(optionId)) {
+    return 'bg-destructive text-destructive-foreground'
+  }
+  return 'bg-background border text-foreground/70'
+}
+
 function formatAttemptDate(value: string) {
   const date = new Date(value)
   return Number.isNaN(date.getTime())
@@ -329,27 +349,23 @@ function formatAttemptDate(value: string) {
               v-for="opt in item.question.options"
               :key="opt.id"
               class="flex items-center gap-2 rounded-lg border px-3 py-2 text-xs sm:text-sm"
-              :class="
-                questionCorrectIds(item.question).includes(opt.id)
-                  ? 'border-success/50 bg-success/10 font-medium text-foreground'
-                  : itemSelectedIds(item).includes(opt.id)
-                    ? 'border-destructive/50 bg-destructive/10 text-foreground'
-                    : 'border-border/60 bg-muted/20 text-muted-foreground'
-              "
+              :class="getReviewOptionClass(item, opt.id)"
             >
               <span
                 class="flex size-5.5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold"
-                :class="
-                  questionCorrectIds(item.question).includes(opt.id)
-                    ? 'bg-success text-success-foreground'
-                    : itemSelectedIds(item).includes(opt.id)
-                      ? 'bg-destructive text-destructive-foreground'
-                      : 'bg-background border text-foreground/70'
-                "
+                :class="getReviewOptionBadgeClass(item, opt.id)"
               >
                 {{ opt.id }}
               </span>
               <span class="min-w-0 flex-1 break-words">{{ opt.text }}</span>
+              <CheckCircle2
+                v-if="questionCorrectIds(item.question).includes(opt.id)"
+                class="size-4 shrink-0 text-success"
+              />
+              <XCircle
+                v-else-if="itemSelectedIds(item).includes(opt.id)"
+                class="size-4 shrink-0 text-destructive"
+              />
             </div>
           </div>
 

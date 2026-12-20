@@ -44,6 +44,7 @@ const shuffleEnabled = ref(false)
 const activeQuestions = ref<Question[]>([])
 const currentIndex = ref(0)
 const selectedMap = ref<Record<string, OptionId[]>>({})
+const flaggedQuestionIds = ref<string[]>([])
 
 const lightboxOpen = ref(false)
 const lightboxUrl = ref('')
@@ -96,8 +97,21 @@ function startQuiz() {
   }))
   activeQuestions.value = shuffleEnabled.value ? shuffleArray(base) : base
   selectedMap.value = {}
+  flaggedQuestionIds.value = []
   currentIndex.value = 0
   phase.value = 'active'
+}
+
+function toggleCurrentQuestionFlag() {
+  if (!currentQuestion.value) return
+  const questionId = currentQuestion.value.id
+  flaggedQuestionIds.value = flaggedQuestionIds.value.includes(questionId)
+    ? flaggedQuestionIds.value.filter((id) => id !== questionId)
+    : [...flaggedQuestionIds.value, questionId]
+}
+
+function isQuestionFlagged(questionId: string) {
+  return flaggedQuestionIds.value.includes(questionId)
 }
 
 function selectOption(optionId: OptionId) {
@@ -151,14 +165,18 @@ function getNavPillClass(idx: number, q: Question): string {
   const ids = q.correctOptionIds?.length ? q.correctOptionIds : q.correctOptionId ? [q.correctOptionId] : []
   const isCurrent = idx === currentIndex.value
   const ring = isCurrent ? 'ring-2 ring-primary ring-offset-2 ring-offset-background' : ''
+  const flagClass = isQuestionFlagged(q.id)
+    ? 'border-2 border-amber-500'
+    : 'border border-transparent'
   if (picked.length) {
-    return picked.length === ids.length && ids.every((id) => picked.includes(id))
+    const answerClass = picked.length === ids.length && ids.every((id) => picked.includes(id))
       ? `bg-success text-success-foreground ${ring}`
       : `bg-destructive text-destructive-foreground ${ring}`
+    return `${answerClass} ${flagClass}`
   }
   return isCurrent
-    ? `bg-primary text-primary-foreground ${ring}`
-    : 'bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+    ? `bg-primary text-primary-foreground ${ring} ${flagClass}`
+    : `bg-muted text-muted-foreground hover:bg-accent hover:text-accent-foreground ${flagClass}`
 }
 
 function goPrev() {
@@ -331,9 +349,22 @@ function openLightbox(url: string, caption: string) {
     <!-- Main Question Card -->
     <Card class="overflow-hidden">
       <CardHeader class="space-y-4 pb-4">
-        <h1 class="whitespace-pre-line text-lg font-bold leading-relaxed sm:text-xl">
-          {{ currentQuestion.questionText }}
-        </h1>
+        <div class="flex items-start justify-between gap-3">
+          <h1 class="min-w-0 whitespace-pre-line text-lg font-bold leading-relaxed sm:text-xl">
+            {{ currentQuestion.questionText }}
+          </h1>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            class="shrink-0"
+            :class="isQuestionFlagged(currentQuestion.id) ? 'border-amber-500 bg-amber-500/10 text-amber-600' : ''"
+            @click="toggleCurrentQuestionFlag"
+          >
+            <Flag class="size-4" :fill="isQuestionFlagged(currentQuestion.id) ? 'currentColor' : 'none'" />
+            {{ isQuestionFlagged(currentQuestion.id) ? 'Đã đánh dấu' : 'Đánh dấu' }}
+          </Button>
+        </div>
 
         <div v-if="currentQuestion.imageUrl" class="flex justify-center">
           <button
@@ -458,13 +489,20 @@ function openLightbox(url: string, caption: string) {
           v-for="(q, idx) in activeQuestions"
           :key="q.id"
           type="button"
-          class="flex size-9 items-center justify-center rounded-lg text-xs font-bold tabular-nums"
+          class="relative flex size-9 items-center justify-center rounded-lg text-xs font-bold tabular-nums"
           :class="getNavPillClass(idx, q)"
           @click="currentIndex = idx"
         >
           {{ idx + 1 }}
+          <Flag
+            v-if="isQuestionFlagged(q.id)"
+            class="absolute -top-2 -right-1.5 size-3.5 fill-amber-500 text-amber-600"
+          />
         </button>
       </div>
+      <p v-if="flaggedQuestionIds.length" class="mt-3 text-xs text-amber-700">
+        Đã đánh dấu {{ flaggedQuestionIds.length }} câu để quay lại làm.
+      </p>
     </div>
 
     <ImageLightbox

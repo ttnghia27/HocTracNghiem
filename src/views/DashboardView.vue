@@ -291,15 +291,15 @@ function formatScore(
           </div>
         </CardContent>
 
-        <CardFooter class="flex flex-col gap-2 pt-2 sm:flex-row">
-          <Button class="w-full sm:flex-1" @click="startQuiz(topic)">
+        <CardFooter class="grid grid-cols-2 gap-2 pt-2">
+          <Button class="col-span-2 w-full" @click="startQuiz(topic)">
             <Play class="size-4" />
             Bắt đầu làm bài
           </Button>
           <Button
             v-if="store.quizHistory.some((attempt) => attempt.topicId === topic.id)"
             variant="outline"
-            class="w-full sm:w-auto"
+            class="w-full"
             @click="openHistory(topic)"
           >
             <History class="size-4" />
@@ -307,7 +307,12 @@ function formatScore(
           </Button>
           <Button
             variant="outline"
-            class="w-full sm:w-auto"
+            class="w-full"
+            :class="
+              store.quizHistory.some((attempt) => attempt.topicId === topic.id)
+                ? ''
+                : 'col-span-2'
+            "
             @click="
               router.push({ name: 'manage-topic', params: { id: topic.id } })
             "
