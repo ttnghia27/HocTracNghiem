@@ -31,9 +31,9 @@ const isHome = computed(() => route.name === "dashboard");
           <ArrowLeft class="size-4.5" />
         </Button>
 
-        <RouterLink to="/" class="flex min-w-0 items-center gap-2.5 group">
+        <RouterLink to="/" class="flex min-w-0 items-center gap-2.5">
           <div
-            class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-transform group-hover:scale-105"
+            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground"
           >
             <GraduationCap class="size-5" />
           </div>
@@ -68,8 +68,8 @@ const isHome = computed(() => route.name === "dashboard");
           "
           @click="store.toggleTheme()"
         >
-          <Sun v-if="store.theme === 'dark'" class="size-4.5 text-amber-400" />
-          <Moon v-else class="size-4.5 text-slate-600" />
+          <Sun v-if="store.theme === 'dark'" class="size-4.5" />
+          <Moon v-else class="size-4.5" />
         </Button>
       </div>
     </div>

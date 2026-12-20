@@ -145,7 +145,7 @@ function openLightbox(url: string, caption: string) {
             Tổng số lần làm: <strong class="text-foreground tabular-nums">{{ topic.stats.totalAttempts }}</strong>
           </span>
           <span v-if="topic.stats.highestScore" class="flex items-center gap-1.5 text-muted-foreground">
-            <Trophy class="size-4 text-amber-500" />
+            <Trophy class="size-4 text-foreground" />
             Điểm cao nhất:
             <strong class="text-foreground tabular-nums">
               {{ topic.stats.highestScore.correct }}/{{ topic.stats.highestScore.total }} - {{ topic.stats.highestScore.percentage }}%
@@ -291,7 +291,7 @@ function openLightbox(url: string, caption: string) {
             v-if="item.question.explanation"
             class="mt-3 flex items-start gap-2 rounded-xl bg-muted/55 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground sm:text-sm"
           >
-            <Lightbulb class="mt-0.5 size-4 shrink-0 text-amber-500" />
+            <Lightbulb class="mt-0.5 size-4 shrink-0 text-foreground" />
             <span><strong class="text-foreground">Giải thích:</strong> {{ item.question.explanation }}</span>
           </p>
         </article>

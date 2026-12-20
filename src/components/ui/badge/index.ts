@@ -11,7 +11,7 @@ export const badgeVariants = cva(
         secondary: 'border-transparent bg-secondary text-secondary-foreground',
         destructive: 'border-destructive/25 bg-destructive/12 text-destructive dark:bg-destructive/20',
         success: 'border-success/25 bg-success/12 text-success dark:bg-success/20',
-        warning: 'border-warning/35 bg-warning/15 text-amber-800 dark:text-amber-300',
+        warning: 'border-warning/35 bg-warning/15 text-warning-foreground',
         outline: 'text-foreground border-border',
       },
     },

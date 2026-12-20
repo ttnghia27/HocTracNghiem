@@ -217,7 +217,7 @@ function handleImport() {
             </li>
           </ul>
 
-          <ul v-if="validation.warnings.length" class="list-disc space-y-1 pl-5 text-xs text-amber-700 dark:text-amber-300">
+          <ul v-if="validation.warnings.length" class="list-disc space-y-1 pl-5 text-xs text-muted-foreground">
             <li v-for="(warn, i) in validation.warnings.slice(0, 4)" :key="i">{{ warn }}</li>
           </ul>
 

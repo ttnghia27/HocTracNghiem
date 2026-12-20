@@ -236,7 +236,7 @@ function openLightbox(url: string, caption: string) {
       <CardContent class="space-y-4 py-5">
         <div class="flex items-center justify-between gap-4 rounded-xl border bg-background p-4">
           <div class="flex items-start gap-3">
-            <div class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <div class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
               <Shuffle class="size-4.5" />
             </div>
             <div class="space-y-0.5">
@@ -390,7 +390,7 @@ function openLightbox(url: string, caption: string) {
                 }}
               </p>
               <p v-if="currentQuestion.explanation" class="flex items-start gap-1.5 text-foreground/85">
-                <Lightbulb class="mt-0.5 size-4 shrink-0 text-amber-500" />
+                <Lightbulb class="mt-0.5 size-4 shrink-0 text-foreground" />
                 <span>{{ currentQuestion.explanation }}</span>
               </p>
             </div>

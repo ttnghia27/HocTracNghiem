@@ -149,7 +149,7 @@ function formatScore(
         <div
           class="flex items-center gap-2 text-xs font-medium text-muted-foreground sm:text-sm"
         >
-          <History class="size-4 text-amber-500 shrink-0" />
+          <History class="size-4 text-foreground shrink-0" />
           <span class="truncate">Lượt làm</span>
         </div>
         <p class="mt-1.5 text-xl font-bold tabular-nums sm:text-2xl">
@@ -260,7 +260,7 @@ function formatScore(
               <p
                 class="flex items-center gap-1 text-[11px] font-medium text-muted-foreground"
               >
-                <Trophy class="size-3 text-amber-500" />
+                <Trophy class="size-3 text-foreground" />
                 Điểm cao nhất
               </p>
               <p
