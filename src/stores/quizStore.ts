@@ -2,7 +2,6 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import type { Question, QuizResultSession, Topic } from '@/types/quiz'
-import { getInitialSeedTopics } from '@/utils/sampleData'
 import {
   generateId,
   loadTopicsAsync,
@@ -14,6 +13,11 @@ import {
 const INIT_FLAG_KEY = 'quizlab_initialized_v1'
 const LAST_RESULT_KEY = 'quizlab_last_result_v1'
 const THEME_KEY = 'quizlab_theme_v1'
+const DEFAULT_TOPIC_IDS = new Set([
+  'topic_frontend_vue',
+  'topic_english_toeic',
+  'topic_algorithms_js',
+])
 
 export const useQuizStore = defineStore('quiz', () => {
   const topics = ref<Topic[]>([])
@@ -62,32 +66,34 @@ export const useQuizStore = defineStore('quiz', () => {
 
     // Đọc đồng bộ từ localStorage trước để hiển thị tức thì
     const syncTopics = loadTopicsSync()
-    const hasInitialized = (() => {
-      try {
-        return localStorage.getItem(INIT_FLAG_KEY) === '1'
-      } catch {
-        return false
-      }
-    })()
 
     if (syncTopics) {
-      topics.value = syncTopics
+      const filteredTopics = syncTopics.filter((topic) => !DEFAULT_TOPIC_IDS.has(topic.id))
+      topics.value = filteredTopics
       isHydrated.value = true
-    } else if (!hasInitialized) {
-      topics.value = getInitialSeedTopics()
+      if (filteredTopics.length !== syncTopics.length) {
+        void persistTopics()
+      }
+    } else {
+      topics.value = []
       isHydrated.value = true
       try {
         localStorage.setItem(INIT_FLAG_KEY, '1')
       } catch {
         // Bỏ qua
       }
-      void persistTopics()
     }
 
     // Kiểm tra thêm IndexedDB (trường hợp dữ liệu lớn trước đó đã fallback sang IndexedDB)
     void loadTopicsAsync().then(({ topics: asyncTopics, backend }) => {
-      if (backend === 'indexedDB' && asyncTopics) {
-        topics.value = asyncTopics
+      if (asyncTopics) {
+        const filteredTopics = asyncTopics.filter((topic) => !DEFAULT_TOPIC_IDS.has(topic.id))
+        topics.value = filteredTopics
+        if (filteredTopics.length !== asyncTopics.length) {
+          void persistTopics()
+        }
+      }
+      if (backend === 'indexedDB') {
         storageBackend.value = 'indexedDB'
       }
       isHydrated.value = true
@@ -261,12 +267,6 @@ export const useQuizStore = defineStore('quiz', () => {
     void persistTopics()
   }
 
-  function resetDemoData() {
-    topics.value = getInitialSeedTopics()
-    void persistTopics()
-    toast.success('Đã khôi phục bộ đề mẫu ban đầu.')
-  }
-
   return {
     topics,
     storageBackend,
@@ -286,6 +286,5 @@ export const useQuizStore = defineStore('quiz', () => {
     deleteQuestion,
     importQuestions,
     recordQuizResult,
-    resetDemoData,
   }
 })

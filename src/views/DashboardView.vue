@@ -7,7 +7,6 @@ import {
   Layers,
   Play,
   Plus,
-  RotateCcw,
   Search,
   Settings2,
   Trash2,
@@ -194,18 +193,13 @@ function formatScore(
       <div class="space-y-1">
         <h2 class="text-lg font-semibold">Bạn chưa có bộ đề nào</h2>
         <p class="max-w-sm text-sm text-muted-foreground">
-          Tạo bộ đề đầu tiên của bạn hoặc khôi phục 3 bộ đề mẫu để trải nghiệm
-          ngay.
+          Tạo bộ đề đầu tiên của bạn để bắt đầu.
         </p>
       </div>
       <div class="flex flex-wrap justify-center gap-2 pt-2">
         <Button @click="openCreateTopic">
           <Plus class="size-4" />
           Tạo bộ đề mới
-        </Button>
-        <Button variant="outline" @click="store.resetDemoData()">
-          <RotateCcw class="size-4" />
-          Khôi phục bộ đề mẫu
         </Button>
       </div>
     </section>
