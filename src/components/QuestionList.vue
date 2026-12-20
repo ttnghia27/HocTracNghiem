@@ -102,7 +102,7 @@ const filteredQuestions = computed(() => {
                   <img
                     :src="question.imageUrl"
                     :alt="question.questionText"
-                    class="max-h-36 w-auto object-contain transition-transform group-hover:scale-[1.02]"
+                    class="max-h-36 w-auto object-contain"
                   />
                   <span
                     class="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-md bg-black/65 px-2 py-0.5 text-[11px] font-medium text-white opacity-90"

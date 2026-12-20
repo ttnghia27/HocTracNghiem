@@ -18,7 +18,7 @@ const props = withDefaults(
   >
     <ProgressIndicator
       data-slot="progress-indicator"
-      class="bg-primary h-full w-full flex-1 rounded-full transition-transform duration-300 ease-out"
+      class="bg-primary h-full w-full flex-1 rounded-full"
       :style="`transform: translateX(-${100 - Math.min(100, Math.max(0, props.modelValue ?? 0))}%);`"
     />
   </ProgressRoot>

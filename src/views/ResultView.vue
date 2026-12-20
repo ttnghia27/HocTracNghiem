@@ -182,7 +182,7 @@ function openLightbox(url: string, caption: string) {
         <div class="inline-flex rounded-xl border bg-muted p-1">
           <button
             type="button"
-            class="rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm"
+            class="rounded-lg px-3.5 py-1.5 text-xs font-semibold sm:text-sm"
             :class="reviewFilter === 'wrong' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'"
             @click="reviewFilter = 'wrong'"
           >
@@ -190,7 +190,7 @@ function openLightbox(url: string, caption: string) {
           </button>
           <button
             type="button"
-            class="rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm"
+            class="rounded-lg px-3.5 py-1.5 text-xs font-semibold sm:text-sm"
             :class="reviewFilter === 'all' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'"
             @click="reviewFilter = 'all'"
           >

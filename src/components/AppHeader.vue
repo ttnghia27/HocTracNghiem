@@ -1,20 +1,24 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, GraduationCap, Moon, Sun } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
-import { useQuizStore } from '@/stores/quizStore'
+import { computed } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { ArrowLeft, GraduationCap, Moon, Sun } from "lucide-vue-next";
+import { Button } from "@/components/ui/button";
+import { useQuizStore } from "@/stores/quizStore";
 
-const route = useRoute()
-const router = useRouter()
-const store = useQuizStore()
+const route = useRoute();
+const router = useRouter();
+const store = useQuizStore();
 
-const isHome = computed(() => route.name === 'dashboard')
+const isHome = computed(() => route.name === "dashboard");
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
-    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+  <header
+    class="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md"
+  >
+    <div
+      class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6"
+    >
       <div class="flex min-w-0 items-center gap-2.5">
         <Button
           v-if="!isHome"
@@ -34,9 +38,11 @@ const isHome = computed(() => route.name === 'dashboard')
             <GraduationCap class="size-5" />
           </div>
           <div class="min-w-0 leading-tight">
-            <p class="truncate text-base font-bold tracking-tight">QuizLab</p>
-            <p class="hidden truncate text-[11px] text-muted-foreground sm:block">
-              Ngân hàng câu hỏi &amp; Luyện thi trắc nghiệm
+            <h1 class="text-lg font-bold leading-none">Quizlab</h1>
+            <p
+              class="hidden truncate text-[11px] text-muted-foreground sm:block"
+            >
+              Ngân hàng câu hỏi trắc nghiệm
             </p>
           </div>
         </RouterLink>
@@ -55,7 +61,11 @@ const isHome = computed(() => route.name === 'dashboard')
         <Button
           variant="ghost"
           size="icon"
-          :aria-label="store.theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'"
+          :aria-label="
+            store.theme === 'dark'
+              ? 'Chuyển sang giao diện sáng'
+              : 'Chuyển sang giao diện tối'
+          "
           @click="store.toggleTheme()"
         >
           <Sun v-if="store.theme === 'dark'" class="size-4.5 text-amber-400" />

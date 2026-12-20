@@ -102,7 +102,7 @@ function getOptionClass(optionId: OptionId): string {
   if (!q) return ''
   const picked = currentSelection.value
   if (!picked) {
-    return 'border-border bg-card hover:border-primary/60 hover:bg-accent/50 active:scale-[0.99]'
+    return 'border-border bg-card hover:border-primary/60'
   }
   if (optionId === q.correctOptionId) {
     return 'border-success bg-success/12 text-foreground ring-1 ring-success/35'
@@ -142,14 +142,14 @@ function getNavPillClass(idx: number, q: Question): string {
 function goPrev() {
   if (currentIndex.value > 0) {
     currentIndex.value -= 1
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0 })
   }
 }
 
 function goNext() {
   if (!isLastQuestion.value) {
     currentIndex.value += 1
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0 })
   } else {
     finishQuiz()
   }
@@ -314,7 +314,7 @@ function openLightbox(url: string, caption: string) {
         <div v-if="currentQuestion.imageUrl" class="flex justify-center">
           <button
             type="button"
-            class="group relative w-full overflow-hidden rounded-xl border bg-muted/40 p-2 transition-colors hover:border-primary/50"
+            class="group relative w-full overflow-hidden rounded-xl border bg-muted/40 p-2"
             @click="openLightbox(currentQuestion.imageUrl!, currentQuestion.questionText)"
           >
             <img
@@ -338,12 +338,12 @@ function openLightbox(url: string, caption: string) {
           :key="opt.id"
           type="button"
           :disabled="isCurrentAnswered"
-          class="flex min-h-14 w-full items-center gap-3.5 rounded-xl border-2 px-4 py-3 text-left transition-all disabled:cursor-default sm:min-h-15 sm:px-5 sm:py-3.5"
+          class="flex min-h-14 w-full items-center gap-3.5 rounded-xl border-2 px-4 py-3 text-left disabled:cursor-default sm:min-h-15 sm:px-5 sm:py-3.5"
           :class="getOptionClass(opt.id)"
           @click="selectOption(opt.id)"
         >
           <span
-            class="flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold transition-colors"
+            class="flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold"
             :class="getOptionBadgeClass(opt.id)"
           >
             {{ opt.id }}
@@ -434,7 +434,7 @@ function openLightbox(url: string, caption: string) {
           v-for="(q, idx) in activeQuestions"
           :key="q.id"
           type="button"
-          class="flex size-9 items-center justify-center rounded-lg text-xs font-bold tabular-nums transition-all"
+          class="flex size-9 items-center justify-center rounded-lg text-xs font-bold tabular-nums"
           :class="getNavPillClass(idx, q)"
           @click="currentIndex = idx"
         >
